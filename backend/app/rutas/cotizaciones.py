@@ -20,6 +20,7 @@ router = APIRouter(prefix="/cotizaciones", tags=["Cotizaciones"])
 vendedor = solo_roles("ADMIN", "ASESOR")
 
 
+# POST /cotizaciones/calcular: hace las cuentas sin guardar nada.
 @router.post(
     "/calcular",
     response_model=Desglose,
@@ -30,6 +31,7 @@ def calcular_cotizacion(solicitud: SolicitudCotizacion):
     return servicios.calcular(solicitud)
 
 
+# POST /cotizaciones: guarda y le da un código como COT-000001.
 @router.post(
     "",
     response_model=Cotizacion,
@@ -42,6 +44,7 @@ def guardar_cotizacion(
     return servicios.crear(nueva, usuario)
 
 
+# GET /cotizaciones: lista las cotizaciones; se puede filtrar por estado.
 @router.get(
     "",
     response_model=list[ResumenCotizacion],
@@ -55,6 +58,7 @@ def ver_cotizaciones(
     return cotizaciones.listar(estado, limite)
 
 
+# GET /cotizaciones/{codigo}: una cotización con todo su detalle.
 @router.get(
     "/{codigo}",
     response_model=Cotizacion,
@@ -65,6 +69,7 @@ def ver_cotizacion(codigo: str):
     return servicios.obtener(codigo)
 
 
+# PATCH /cotizaciones/{codigo}/estado: mueve la cotización de estado.
 @router.patch(
     "/{codigo}/estado",
     response_model=Cotizacion,

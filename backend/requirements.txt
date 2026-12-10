@@ -7,3 +7,5 @@ bcrypt>=4         # guarda las claves cifradas
 pyjwt==2.*        # tokens de sesión
 httpx            # lo usa TestClient en las pruebas
 ruff             # revisar PEP 8
+pytest           # corre las pruebas (GA9)
+pytest-cov       # cobertura de código (GA9)

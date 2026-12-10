@@ -12,6 +12,7 @@ FiltroDestino = Query(
 )
 
 
+# GET /destinos: destinos que vende la agencia.
 @router.get(
     "/destinos",
     response_model=list[Destino],
@@ -22,6 +23,7 @@ def ver_destinos():
     return catalogo.listar_destinos()
 
 
+# GET /hoteles: hoteles; con ?destino=CTG filtra por destino.
 @router.get(
     "/hoteles",
     response_model=list[Hotel],
@@ -32,6 +34,7 @@ def ver_hoteles(destino: str | None = FiltroDestino):
     return catalogo.listar_hoteles(destino.upper() if destino else None)
 
 
+# GET /actividades: actividades con precio de venta, sin el costo.
 @router.get(
     "/actividades",
     response_model=list[Actividad],
@@ -44,6 +47,7 @@ def ver_actividades(destino: str | None = FiltroDestino):
     )
 
 
+# POST /disponibilidad: hoteles con cupo para unas fechas y personas.
 @router.post(
     "/disponibilidad",
     response_model=list[OpcionHotel],

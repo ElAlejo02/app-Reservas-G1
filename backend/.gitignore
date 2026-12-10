@@ -12,3 +12,4 @@ venv/
 # Caché de herramientas.
 .ruff_cache/
 .pytest_cache/
+.coverage

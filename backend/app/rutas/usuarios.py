@@ -17,6 +17,7 @@ router = APIRouter(tags=["Usuarios"])
 solo_admin = solo_roles("ADMIN")
 
 
+# POST /auth/registro: crea la cuenta (201) o 409 si el correo existe.
 @router.post(
     "/auth/registro",
     response_model=Usuario,
@@ -30,17 +31,20 @@ def registrar_usuario(nuevo: NuevoUsuario):
     return autenticacion.registrar(nuevo)
 
 
+# POST /auth/login: valida correo y clave. Responde 200 con el token o 401.
 @router.post("/auth/login", response_model=Sesion, summary="Iniciar sesión")
 def iniciar_sesion(credenciales: Credenciales):
     """Devuelve el token. En /docs se pega en el botón **Authorize**."""
     return autenticacion.iniciar_sesion(credenciales)
 
 
+# GET /auth/yo: datos del usuario dueño del token (pide sesión).
 @router.get("/auth/yo", response_model=Usuario, summary="Ver mi usuario")
 def ver_mi_usuario(usuario: dict = Depends(usuario_actual)):
     return usuario
 
 
+# GET /usuarios: lista de usuarios, solo para el rol ADMIN.
 @router.get(
     "/usuarios",
     response_model=list[Usuario],
@@ -51,6 +55,7 @@ def ver_usuarios():
     return usuarios.listar()
 
 
+# PATCH /usuarios/{id}: el ADMIN cambia el rol o desactiva una cuenta.
 @router.patch(
     "/usuarios/{id_usuario}",
     response_model=Usuario,
