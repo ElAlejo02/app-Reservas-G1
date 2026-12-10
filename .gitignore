@@ -22,3 +22,9 @@ dist/
 
 # Archivos temporales de Word/Excel abiertos
 ~$*
+
+# Documentos personales de las entregas: se quedan solo en el PC
+evidencias/
+
+# Cobertura de pruebas
+.coverage

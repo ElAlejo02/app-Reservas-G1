@@ -13,6 +13,7 @@ estudio/
 ├── README.md                          este índice
 ├── stack-python.md                    qué usamos en Python en vez de Java
 ├── requirements.txt
+├── trabajo-anterior/                  lo hecho antes del sistema actual
 ├── GA06-estructura-datos-e-interfaz/  1 clase
 ├── GA07-codificar-modulos/            9 clases: Git, JDBC, escritorio, POO, React, APIs
 ├── GA08-integrar-modulos-y-movil/     2 clases: integración y APK

@@ -1,4 +1,4 @@
-# antes/
+# trabajo-anterior/
 
 Acá guardé todo lo que hicimos antes de arrancar el sistema de cotizaciones con FastAPI.
 No se borra nada: es la historia del proyecto y lo que ya se entregó.

@@ -19,7 +19,7 @@ Piensa en un restaurante:
 | Restaurante | Nuestro sistema | Dónde vive |
 |---|---|---|
 | El mesero, que toma el pedido y sirve | **Frontend**: la página que ve el asesor | `frontend/` (Laura) |
-| La cocina, que prepara | **Backend**: la API en FastAPI | `backend/app/` |
+| La cocina, que prepara | **Backend**: la API en FastAPI | `sistema/backend/app/` |
 | La despensa, donde están los ingredientes | **Base de datos** MySQL | `reservas_hyd` |
 | La carta, que dice qué se puede pedir | **Documentación** automática | http://127.0.0.1:8000/docs |
 
@@ -59,24 +59,25 @@ Una cotización se arma así:
 
 ```
 proyecto ADSO GRUPO 1/
-├── backend/                 La API (FastAPI + MySQL)
-│   ├── app/
-│   │   ├── main.py          Arranque: junta todo y maneja los errores
-│   │   ├── config.py        Lee el .env (clave, margen, IVA...)
-│   │   ├── db.py            Abre la conexión a MySQL
-│   │   ├── esquemas.py      Forma de los datos que entran y salen
-│   │   ├── calculos.py      Las cuentas (solo matemática)
-│   │   ├── servicios.py     Las reglas del negocio
-│   │   ├── seguridad.py     Claves cifradas, tokens y permisos
-│   │   ├── autenticacion.py Registro e inicio de sesión
-│   │   ├── crear_admin.py   Crea el primer ADMIN desde la terminal
-│   │   ├── repositorios/    El SQL (único lugar con SQL)
-│   │   └── rutas/           Los endpoints que ve el frontend
-│   ├── base_datos/          Scripts para crear tablas y datos de prueba
-│   └── tests/               Pruebas automáticas
-├── docs/GUIA.md             Esta guía
-├── antes/                   Lo que hicimos antes (pasajeros, POO, boceto)
-└── estudio/                 Apuntes de cada clase
+├── sistema/                     El software que corremos
+│   ├── backend/                 La API (FastAPI + MySQL)
+│   │   ├── app/
+│   │   │   ├── main.py          Arranque: junta todo y maneja los errores
+│   │   │   ├── config.py        Lee el .env (clave, margen, IVA...)
+│   │   │   ├── db.py            Abre la conexión a MySQL
+│   │   │   ├── esquemas.py      Forma de los datos que entran y salen
+│   │   │   ├── calculos.py      Las cuentas (solo matemática)
+│   │   │   ├── servicios.py     Las reglas del negocio
+│   │   │   ├── seguridad.py     Claves cifradas, tokens y permisos
+│   │   │   ├── autenticacion.py Registro e inicio de sesión
+│   │   │   ├── crear_admin.py   Crea el primer ADMIN desde la terminal
+│   │   │   ├── repositorios/    El SQL (único lugar con SQL)
+│   │   │   └── rutas/           Los endpoints que ve el frontend
+│   │   ├── base_datos/          Scripts para crear tablas y datos de prueba
+│   │   └── tests/               Pruebas automáticas
+│   └── docs/GUIA.md             Esta guía
+├── estudio/                     Apuntes de clase y trabajo anterior
+└── transcriptor-video/          Pasa grabaciones a texto (aparte)
 ```
 
 **Por dónde empezar a leer el backend:** `main.py` → `rutas/` → `servicios.py` → `calculos.py` → `repositorios/`. Es el mismo camino que recorre un pedido.
@@ -97,13 +98,13 @@ proyecto ADSO GRUPO 1/
 
 **4.1 Base de datos** (con la conexión `root` de la extensión Database Client o Workbench). Ejecuta completo, en este orden:
 
-1. `backend/base_datos/01_esquema.sql`
-2. `backend/base_datos/02_datos_prueba.sql`
-3. `backend/base_datos/03_usuarios.sql` (una sola vez; si dice *Duplicate column*, ya estaba)
+1. `sistema/backend/base_datos/01_esquema.sql`
+2. `sistema/backend/base_datos/02_datos_prueba.sql`
+3. `sistema/backend/base_datos/03_usuarios.sql` (una sola vez; si dice *Duplicate column*, ya estaba)
 
 El segundo borra y vuelve a llenar los datos de prueba, así que se puede correr cuando quieras empezar de cero.
 
-**4.2 Entorno de Python** (en la terminal, dentro de `backend`):
+**4.2 Entorno de Python** (en la terminal, dentro de `sistema\backend`):
 
 ```powershell
 python -m venv .venv
@@ -533,7 +534,7 @@ Las de la API crean cotizaciones de prueba y las borran al terminar.
 **Próximos módulos** (en este orden, porque cada uno usa el anterior):
 
 1. **Colección de Postman** con todos los endpoints, incluido el login (GA7-AA5-EV02 y EV04).
-2. **Reservas**: convertir una cotización APROBADA en reserva con código `HDMDE001`, pasajeros y un titular. Reutiliza las validaciones del módulo de pasajeros que está en `antes/`.
+2. **Reservas**: convertir una cotización APROBADA en reserva con código `HDMDE001`, pasajeros y un titular. Reutiliza las validaciones del módulo de pasajeros que está en `estudio/trabajo-anterior/`.
 3. **Novedades contables**: guardar cada cambio de una reserva (quién, cuándo, valor antes y después). Ya se sabe quién es gracias al login.
 
 **Pendientes conocidos del cotizador:**

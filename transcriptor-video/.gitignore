@@ -1,0 +1,13 @@
+# Videos, audios y transcripciones: se quedan en el PC
+*.mp4
+*.mkv
+*.webm
+*.mp3
+*.wav
+*.ogg
+*.m4a
+*.srt
+*.jsonl
+*_transcripcion.txt
+*_con_tiempos.txt
+*_para_ia.md
