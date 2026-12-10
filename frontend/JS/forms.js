@@ -1,3 +1,5 @@
+const API_URL = "http://127.0.0.1:8000";
+
 // Referencias a los dos formularios y botones de cambio
 const formLogin = document.getElementById("form-login");
 const formRegistro = document.getElementById("form-registro");
@@ -13,8 +15,7 @@ if (reservaGuardada) {
     cajaReserva.style.display = "block";
     cajaReserva.innerHTML = `
         <strong>Reserva seleccionada:</strong> ${datos.servicio}<br>
-        Destino: ${datos.destino} | Fecha: ${datos.fecha} | Personas: ${datos.personas}<br>
-        Total estimado: <strong>$${Number(datos.precio).toLocaleString('es-CO')} COP</strong>
+        Destino: ${datos.destino} | Fecha: ${datos.fecha} | Personas: ${datos.personas}
     `;
 }
 
@@ -32,47 +33,73 @@ btnIrLogin.addEventListener("click", () => {
     mensajeEstado.style.display = "none";
 });
 
-// 4. Procesar envío de Inicio de Sesión
-formLogin.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const usuario = document.getElementById("login-usuario").value.trim();
+// Envía los datos a la API. Si la API responde con error, lanza su mensaje.
+async function enviarALaApi(ruta, cuerpo) {
+    let respuesta;
+    try {
+        respuesta = await fetch(`${API_URL}${ruta}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(cuerpo)
+        });
+    } catch (error) {
+        throw new Error("No se pudo conectar con la API (puerto 8000).");
+    }
 
+    const datos = await respuesta.json();
+    if (!respuesta.ok) {
+        const detalle = Array.isArray(datos.detail) ? datos.detail[0].msg : datos.detail;
+        throw new Error(detalle || "Revisa los datos ingresados.");
+    }
+    return datos;
+}
+
+function mostrarMensaje(texto) {
     mensajeEstado.style.display = "block";
-    mensajeEstado.innerHTML = `Bienvenido de nuevo, <strong>${usuario}</strong>. Tu sesión se ha iniciado correctamente.`;
-    
-    // Limpiar reserva pendiente si existía
-    localStorage.removeItem("reservaPendiente");
+    mensajeEstado.textContent = texto;
+}
+
+// 4. Procesar envío de Inicio de Sesión (POST /auth/login)
+formLogin.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    try {
+        const sesion = await enviarALaApi("/auth/login", {
+            correo: document.getElementById("login-usuario").value.trim(),
+            clave: document.getElementById("login-password").value
+        });
+
+        // Guardamos la sesión para que cotizador.html deje entrar al asesor
+        localStorage.setItem("token", sesion.access_token);
+        localStorage.setItem("usuarioActivo", JSON.stringify(sesion.usuario));
+        localStorage.removeItem("reservaPendiente");
+        mostrarMensaje(`Bienvenido de nuevo, ${sesion.usuario.nombre}. Ingresando al módulo de cotizaciones...`);
+
+        // Redirige a la página de cotizaciones después de 1 segundo
+        setTimeout(() => {
+            window.location.href = "cotizador.html";
+        }, 1000);
+    } catch (error) {
+        mostrarMensaje(error.message);
+    }
 });
 
-// 5. Procesar envío de Registro Nuevo
-formRegistro.addEventListener("submit", (e) => {
+// 5. Procesar envío de Registro Nuevo (POST /auth/registro)
+formRegistro.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const nombre = document.getElementById("reg-nombre").value.trim();
-    const correo = document.getElementById("reg-correo").value.trim();
 
-    // Guardar perfil básico en localStorage
-    localStorage.setItem("usuarioRegistrado", JSON.stringify({ nombre, correo }));
+    try {
+        const usuario = await enviarALaApi("/auth/registro", {
+            nombre: document.getElementById("reg-nombre").value.trim(),
+            correo: document.getElementById("reg-correo").value.trim(),
+            clave: document.getElementById("reg-password").value
+        });
 
-    mensajeEstado.style.display = "block";
-    mensajeEstado.innerHTML = `Cuenta creada con éxito para <strong>${nombre}</strong>. Hemos enviado los detalles a <strong>${correo}</strong>.`;
-    
-    localStorage.removeItem("reservaPendiente");
-});// 4. Procesar envío de Inicio de Sesión
-formLogin.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const usuario = document.getElementById("login-usuario").value.trim();
-
-    // Guardamos la sesión activa para que cotizador.html deje entrar al asesor
-    localStorage.setItem("token", "sesion-activa");
-    localStorage.setItem("usuarioActivo", JSON.stringify({ nombre: usuario, rol: "ASESOR" }));
-
-    mensajeEstado.style.display = "block";
-    mensajeEstado.innerHTML = `Bienvenido de nuevo, <strong>${usuario}</strong>. Ingresando al módulo de cotizaciones...`;
-    
-    localStorage.removeItem("reservaPendiente");
-
-    // Redirige a la página de cotizaciones después de 1 segundo
-    setTimeout(() => {
-        window.location.href = "cotizador.html";
-    }, 1000);
+        formRegistro.reset();
+        formRegistro.style.display = "none";
+        formLogin.style.display = "block";
+        mostrarMensaje(`Cuenta creada para ${usuario.nombre}. Ahora inicia sesión.`);
+    } catch (error) {
+        mostrarMensaje(error.message);
+    }
 });

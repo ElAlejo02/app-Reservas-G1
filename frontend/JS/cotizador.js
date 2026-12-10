@@ -224,3 +224,62 @@ formCotizacion.addEventListener("submit", async (e) => {
             <li><span>Total de Noches</span><strong>${desglose.noches}</strong></li>
             <li><span>Valor Estadía Hotel</span><strong>$${desglose.precio_hotel.toLocaleString("es-CO")}</strong></li>
             <li><span>Adicional Actividades</span><strong>$${desglose.precio_actividades.toLocaleString("es-CO")}</strong></li>
+            <li><span>Subtotal</span><strong>$${desglose.subtotal.toLocaleString("es-CO")}</strong></li>
+            <li><span>Descuento (${desglose.descuento_porcentaje}%)</span><strong>-$${desglose.descuento.toLocaleString("es-CO")}</strong></li>
+            <li><span>IVA (${desglose.iva_porcentaje}%)</span><strong>$${desglose.iva.toLocaleString("es-CO")}</strong></li>
+            <li><span>Tasas del destino</span><strong>$${desglose.tasas.toLocaleString("es-CO")}</strong></li>
+        `;
+
+        document.getElementById("valor-total-final").textContent = `$${desglose.total.toLocaleString("es-CO")} COP`;
+    } catch (error) {
+        alert("Error de conexión al calcular.");
+    }
+});
+
+
+// =========================================================================
+// 7. CONFIRMAR Y GUARDAR LA COTIZACIÓN (POST /cotizaciones)
+// =========================================================================
+btnConfirmarGuardar.addEventListener("click", async () => {
+    if (!solicitudListaParaGuardar) return;
+
+    btnConfirmarGuardar.disabled = true;
+    btnConfirmarGuardar.textContent = "Guardando en MySQL...";
+
+    try {
+        const respuesta = await fetch(`${API_URL}/cotizaciones`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify(solicitudListaParaGuardar)
+        });
+
+        const datos = await respuesta.json();
+
+        // La sesión venció: hay que volver a ingresar
+        if (respuesta.status === 401) {
+            localStorage.removeItem("token");
+            localStorage.removeItem("usuarioActivo");
+            alert("Tu sesión venció. Ingresa de nuevo.");
+            window.location.href = "forms.html";
+            return;
+        }
+
+        if (!respuesta.ok) {
+            alert(datos.detail || "No se pudo guardar la cotización.");
+            btnConfirmarGuardar.disabled = false;
+            btnConfirmarGuardar.textContent = "Confirmar y Guardar Reserva";
+            return;
+        }
+
+        bannerConfirmacion.textContent = `¡Reserva almacenada con éxito! Código oficial: ${datos.codigo} (Estado: ${datos.estado})`;
+        bannerConfirmacion.style.display = "block";
+        btnConfirmarGuardar.textContent = "Reserva Confirmada";
+    } catch (error) {
+        alert("Error de red al guardar la cotización.");
+        btnConfirmarGuardar.disabled = false;
+        btnConfirmarGuardar.textContent = "Confirmar y Guardar Reserva";
+    }
+});

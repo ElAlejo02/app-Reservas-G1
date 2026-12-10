@@ -1,5 +1,5 @@
 // Sugerencias de destinos reales desde el Backend (si está encendido)
-fetch("http://127.0.0")
+fetch("http://127.0.0.1:8000/destinos")
     .then(res => res.json())
     .then(destinos => {
         const datalist = document.getElementById("lista-destinos-api");

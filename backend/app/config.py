@@ -31,12 +31,14 @@ class Config:
     descuento_maximo: int = int(os.getenv("DESCUENTO_MAXIMO", "15"))
     noches_maximas: int = int(os.getenv("NOCHES_MAXIMAS", "30"))
 
-    # Páginas que pueden llamar la API (5500 es el puerto de Live Server).
+    # Páginas que pueden llamar la API: 5500 es Live Server (HTML) y
+    # 5173 es Vite (React).
     origenes_permitidos: tuple[str, ...] = tuple(
         _lista(
             os.getenv(
                 "ORIGENES_PERMITIDOS",
-                "http://127.0.0.1:5500,http://localhost:5500",
+                "http://127.0.0.1:5500,http://localhost:5500,"
+                "http://127.0.0.1:5173,http://localhost:5173",
             )
         )
     )
